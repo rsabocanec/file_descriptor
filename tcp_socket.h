@@ -42,6 +42,10 @@ public:
 
     [[nodiscard]] expected_result read(void *buffer, std::size_t buffer_size) const noexcept;
     [[nodiscard]] expected_result write(const void *buffer, std::size_t buffer_size) const noexcept;
+ 
+    [[nodiscard]] expected_result splice(const descriptor& source,
+                                         std::size_t count,
+                                         std::optional<int32_t> offset_in) const noexcept;
 
 private:
     static std::once_flag init_flag_;
@@ -82,6 +86,14 @@ protected:
 
     [[nodiscard]] expected_result write_impl(const void *buffer, std::size_t buffer_size) const noexcept final override {
         return context_.write(buffer, buffer_size);
+    }
+
+    [[nodiscard]] expected_result splice_impl(const descriptor& source,
+                                              std::size_t count,
+                                              std::optional<int32_t> offset_in,
+                                              [[maybe_unused]] std::optional<int32_t> offset_out,
+                                              [[maybe_unused]] uint32_t flags) const noexcept final override {
+	return context_.splice(source, count, offset_in);
     }
 };
 

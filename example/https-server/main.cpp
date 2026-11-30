@@ -74,26 +74,26 @@ fd::expected_result get(std::string_view/* method*/,
         }
     }
 
-    std::ifstream ifs{full_path};
-    if (!ifs) {
-        logger->error("Failed to open file {}!", full_path);
+    fd::file file{};
+
+    if (auto result = file.open(full_path, fd::open_flags::read_only); result) {
+        logger->error("Failed to open file {} with result {} '{}'",
+                        full_path, result.value(), result.message());
         return request::handle_error(404, acceptor);
     }
 
-    const auto content_size{std::filesystem::file_size(full_path)};
-
     std::string response{"HTTP/1.1 200 OK\r\n"
                          "Content-Type: text/html\r\n"
-                         "Content-Length: " + std::to_string(content_size) + "\r\n"
+                         "Content-Length: " + std::to_string(file.size()) + "\r\n"
                          "\r\n"};
 
-    response.reserve(response.size() + content_size);
+    if (auto result = acceptor.write(response); !result) {
+        logger->error("Failed to send response header with result {} '{}'",
+                        result.error().value(), result.error().message());
+        return request::handle_error(500, acceptor);
+    }
 
-    std::copy(  std::istreambuf_iterator<char>(ifs),
-                std::istreambuf_iterator<char>(),
-                std::back_inserter(response));
-
-    return acceptor.write(response);
+    return acceptor.splice(file, file.size());
 }
 } // namespace fd::example::http::handler
 
