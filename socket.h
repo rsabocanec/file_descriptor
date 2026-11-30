@@ -49,18 +49,14 @@ public:
     socket() = default;
     explicit socket(int socket) : descriptor(socket) {}
 
-    [[nodiscard]] expected_result splice(const descriptor& source, std::size_t count,
-                                         std::optional<int32_t> offset_in = std::nullopt,
-                                         [[maybe_unused]] std::optional<int32_t> offset_out = std::nullopt,
-                                         [[maybe_unused]] uint32_t flags = 0ul) const noexcept final override {
-        return splice_impl(source, count, offset_in);
-    }
-
     [[nodiscard]] virtual std::error_code shutdown() const noexcept;
 
 protected:
-    [[nodiscard]] expected_result splice_impl(const descriptor& source, std::size_t count,
-                                              std::optional<int32_t> offset = std::nullopt) const noexcept;
+    [[nodiscard]] virtual expected_result splice_impl(const descriptor& source, 
+		                                      std::size_t count,
+                                                      std::optional<int32_t> offset_in,
+                                                      std::optional<int32_t> offset_out,
+                                                      uint32_t flags) const noexcept override; 
 };
 
 } // namespace fd

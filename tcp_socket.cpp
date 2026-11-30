@@ -248,6 +248,27 @@ struct secure::context::implementation {
 
         return std::unexpected(std::make_error_code(std::errc::bad_file_descriptor));
     }
+    
+    [[nodiscard]] expected_result splice(const descriptor& source,
+                                         std::size_t count,
+                                         std::optional<int32_t> offset) const noexcept {
+	
+        const off_t offset_value = offset ? static_cast<off_t>(*offset) : 0;
+
+        if (source.load() != -1) {
+            auto const result =
+                ::SSL_sendfile(ssl_,
+                               source.load(),
+                               offset_value,
+                               count,
+			       0 /* Ignored flags */);
+
+            return result != -1 ? expected_result{static_cast<int32_t>(result)}
+                                : std::unexpected(std::make_error_code(static_cast<std::errc>(SSL_get_error(ssl_, 0))));
+    }
+
+    return std::unexpected(std::make_error_code(std::errc::bad_file_descriptor));
+    }
 };
 
 secure::context::context() {
@@ -286,5 +307,11 @@ expected_result secure::context::read(void *buffer, std::size_t buffer_size) con
 
 expected_result secure::context::write(const void *buffer, std::size_t buffer_size) const noexcept {
     return impl_->write(buffer, buffer_size);
+}
+
+expected_result secure::context::splice(const descriptor& source,
+                                        std::size_t count,
+                                        std::optional<int32_t> offset) const noexcept {
+    return impl_->splice(source, count, offset);
 }
 } // namespace fd

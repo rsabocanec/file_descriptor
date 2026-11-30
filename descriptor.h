@@ -193,10 +193,12 @@ public:
                           static_cast<std::size_t>(buffer.size()));
     }
 
-    [[nodiscard]] virtual expected_result splice(const descriptor& source, std::size_t count,
-                                                 std::optional<int32_t> offset_in = std::nullopt,
-                                                 std::optional<int32_t> offset_out = std::nullopt,
-                                                 uint32_t flags = 0ul) const noexcept;
+    [[nodiscard]] expected_result splice(const descriptor& source, std::size_t count,
+                                         std::optional<int32_t> offset_in = std::nullopt,
+                                         std::optional<int32_t> offset_out = std::nullopt,
+                                         uint32_t flags = 0ul) const noexcept {
+	return splice_impl(source, count, offset_in, offset_out, flags);
+    }
 
     template <typename Period>
     [[nodiscard]] std::error_code select(duration<Period> &&timeout) const noexcept {
@@ -214,6 +216,11 @@ protected:
 
     [[nodiscard]] std::error_code select(int64_t timeout_nanoseconds) const noexcept;
     [[nodiscard]] std::error_code poll(int64_t timeout_nanoseconds, polled_state &state) const noexcept;
+
+    [[nodiscard]] virtual expected_result splice_impl(const descriptor& source, std::size_t count,
+                                                      std::optional<int32_t> offset_in,
+                                                      std::optional<int32_t> offset_out,
+                                                      uint32_t flags) const noexcept;
 };
 
 // Does not close the descriptor when destroyed
