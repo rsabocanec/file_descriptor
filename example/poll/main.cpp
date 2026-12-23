@@ -1,4 +1,4 @@
-#include <file.h>
+#include <file.hpp>
 
 #include "../utility.hpp"
 
@@ -40,7 +40,7 @@ auto main(int argc, char **argv)->int {
 
         auto const poll_result = reader.poll(100ms, state);
 
-        if (!poll_result) { 
+        if (!poll_result) {
             if (state.has_error()) {
                 logger->error("Poll error detected!");
                 return EXIT_FAILURE;

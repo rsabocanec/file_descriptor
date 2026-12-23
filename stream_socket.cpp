@@ -1,4 +1,4 @@
-#include "stream_socket.h"
+#include "stream_socket.hpp"
 
 #include <sys/socket.h>
 #include <netinet/in.h>

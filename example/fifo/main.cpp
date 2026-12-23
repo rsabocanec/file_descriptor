@@ -1,4 +1,4 @@
-#include <file.h>
+#include <file.hpp>
 
 #include "../utility.hpp"
 
@@ -25,7 +25,7 @@ void signal_handler(int signal) {
 	    case SIGINT:
             run = false;
             if (auto const result = fd::unlink(fifo_path)) {
-                fmt::print(fg(fmt::color::crimson), "Failed to unlink {} with result {}!\n", 
+                fmt::print(fg(fmt::color::crimson), "Failed to unlink {} with result {}!\n",
                     fifo_path.c_str(), result.value());
             }
             else {
@@ -58,14 +58,14 @@ auto main(int argc, char **argv)->int {
     }
 
     if (auto const result = fd::make_fifo(fifo_path)) {
-        logger->error("Failed to create fifo file {}, with error {} {}!", 
+        logger->error("Failed to create fifo file {}, with error {} {}!",
             fifo_path, result.value(), result.message());
         return EXIT_FAILURE;
     }
 
     while (run.load()) {
         fmt::print("REQUEST: ");
-    
+
         std::string request{};
         std::cin >> request;
 

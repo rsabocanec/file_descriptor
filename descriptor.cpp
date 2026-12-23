@@ -2,7 +2,7 @@
 # define _GNU_SOURCE
 #endif
 
-#include "descriptor.h"
+#include "descriptor.hpp"
 
 #include <ostream>
 

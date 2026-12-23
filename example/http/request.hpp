@@ -1,10 +1,10 @@
-#ifndef FD_EXAMPLE_HTTP_REQUEST_H
-#define FD_EXAMPLE_HTTP_REQUEST_H
+#ifndef FD_EXAMPLE_HTTP_REQUEST_HPP
+#define FD_EXAMPLE_HTTP_REQUEST_HPP
 
 #pragma once
 
-#include <descriptor.h>
-#include <stream_socket.h>
+#include <descriptor.hpp>
+#include <stream_socket.hpp>
 
 #include <string>
 #include <vector>
@@ -125,4 +125,4 @@ private:
 };
 } // namespace fd::example::http
 
-#endif // FD_EXAMPLE_HTTP_REQUEST_H
+#endif // FD_EXAMPLE_HTTP_REQUEST_HPP

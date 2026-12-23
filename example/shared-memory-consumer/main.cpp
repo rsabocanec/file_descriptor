@@ -1,5 +1,5 @@
-#include <shared_memory.h>
-#include <semaphores.h>
+#include <shared_memory.hpp>
+#include <semaphore.hpp>
 
 #include "../utility.hpp"
 
@@ -32,7 +32,7 @@ auto main(int argc, char** argv) ->int {
     fd::shared_memory shared_mem{};
 
     if (auto const open_result = shared_mem.open(shmem_filename, fd::open_flags::read_write)) {
-        logger->error("Failed to open shared memory {}, with error {} '{}'", 
+        logger->error("Failed to open shared memory {}, with error {} '{}'",
             shmem_filename, open_result.value(), open_result.message());
         return open_result.value();
     }
@@ -44,7 +44,7 @@ auto main(int argc, char** argv) ->int {
     const std::string semaphore_name = "/" + std::string(shmem_filename) + "_semaphore";
 
     if (auto const open_result = semaphore.open(semaphore_name)) {
-        logger->error("Failed to open semaphore {}, with error {} '{}'", 
+        logger->error("Failed to open semaphore {}, with error {} '{}'",
             semaphore_name, open_result.value(), open_result.message());
         return open_result.value();
     }
@@ -52,7 +52,7 @@ auto main(int argc, char** argv) ->int {
     logger->info("Semaphore {} opened successfully", semaphore_name);
 
     if (auto const post_result = semaphore.post()) {
-        logger->error("Failed to post on semaphore {}, with error {} '{}'", 
+        logger->error("Failed to post on semaphore {}, with error {} '{}'",
             semaphore_name, post_result.value(), post_result.message());
         return post_result.value();
     }
@@ -65,7 +65,7 @@ auto main(int argc, char** argv) ->int {
         logger->info("Waiting on semaphore {} from producer", semaphore_name);
 
         if (auto const wait_result = semaphore.wait()) {
-            logger->error("Failed to wait on semaphore {}: {}", 
+            logger->error("Failed to wait on semaphore {}: {}",
                 semaphore_name, wait_result.message());
             return wait_result.value();
         }
@@ -74,7 +74,7 @@ auto main(int argc, char** argv) ->int {
 
         auto const read_result = shared_mem.read(buffer);
         if (!read_result) {
-            logger->error("Failed to read from shared memory {}: {}", 
+            logger->error("Failed to read from shared memory {}: {}",
                 shmem_filename, read_result.error().message());
         }
         else {
@@ -86,14 +86,14 @@ auto main(int argc, char** argv) ->int {
                 logger->info("Read {} bytes from shared memory {}", read_result.value(), shmem_filename);
 
                 if (auto const truncate_result = shared_mem.truncate(0)) {
-                    logger->error("Failed to truncate shared memory {}: {}", 
+                    logger->error("Failed to truncate shared memory {}: {}",
                         shmem_filename, truncate_result.message());
                 }
             }
         }
 
         if (auto const post_result = semaphore.post()) {
-            logger->error("Failed to post on semaphore {}: {}", 
+            logger->error("Failed to post on semaphore {}: {}",
                 semaphore_name, post_result.message());
             return post_result.value();
         }

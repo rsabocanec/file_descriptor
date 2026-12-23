@@ -1,5 +1,5 @@
-#include <tcp_socket.h>
-#include <file.h>
+#include <tcp_socket.hpp>
+#include <file.hpp>
 
 #include "../utility.hpp"
 
@@ -36,7 +36,7 @@ auto main(int argc, char** argv)->int {
 
     auto result = file.open(filename, fd::open_flags::read_only);
     if (result) {
-        logger->error("Failed to open file {} with result {} '{}'", 
+        logger->error("Failed to open file {} with result {} '{}'",
             filename, result.value(), result.message());
         return result.value();
     }
@@ -67,7 +67,7 @@ auto main(int argc, char** argv)->int {
 
     result = file.close();
     if (result) {
-        logger->error("Failed to close file {} with error {} '{}'", 
+        logger->error("Failed to close file {} with error {} '{}'",
             filename, result.value(), result.message());
     }
 

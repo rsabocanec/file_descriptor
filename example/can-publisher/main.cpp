@@ -1,4 +1,4 @@
-#include <can_socket.h>
+#include <can_socket.hpp>
 
 #include "../utility.hpp"
 
@@ -77,7 +77,7 @@ auto main(int argc, char **argv)->int {
         auto const ser_result = frame.as_bytes(buffer.begin(), buffer.end());
 
         if (!ser_result) {
-            logger->error("Failed to serialize CAN frame: {}, reason: {}", 
+            logger->error("Failed to serialize CAN frame: {}, reason: {}",
                 ser_result.error().value(), ser_result.error().message());
             return ser_result.error().value();
         }
@@ -85,14 +85,14 @@ auto main(int argc, char **argv)->int {
         auto const result =
             publisher.write(buffer.cbegin(), buffer.cbegin() + ser_result.value());
 
-        if (!result) {            
-            logger->error("Failed to send CAN payload: ({}) Reason: {}", 
+        if (!result) {
+            logger->error("Failed to send CAN payload: ({}) Reason: {}",
                 result.error().value(), result.error().message());
             return result.error().value();
         }
 
         if (result.value() != ser_result.value()) {
-            logger->error("Failed to send CAN payload length ({}), sent {} instead", 
+            logger->error("Failed to send CAN payload length ({}), sent {} instead",
                 frame.payload_length(), result.value() - 8);
         }
 

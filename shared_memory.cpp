@@ -1,4 +1,4 @@
-#include "shared_memory.h"
+#include "shared_memory.hpp"
 
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -24,7 +24,7 @@ std::error_code fd::shared_memory::close() noexcept {
         if (unlink_result == -1) {
             return std::make_error_code(static_cast<std::errc>(errno));
         }
- 
+
         path_.clear();
     }
 

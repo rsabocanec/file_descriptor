@@ -1,4 +1,4 @@
-#include "message_queue.h"
+#include "message_queue.hpp"
 
 #include <fcntl.h>
 #include <sys/stat.h>
