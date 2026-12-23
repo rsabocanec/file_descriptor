@@ -61,3 +61,6 @@ add_subdirectory(memory-file)
 add_subdirectory(http)
 add_subdirectory(http-server)
 add_subdirectory(https-server)
+
+add_subdirectory(signal)
+add_subdirectory(event)
