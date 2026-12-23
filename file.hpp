@@ -30,6 +30,7 @@ struct open_flags {
     static constexpr int32_t truncate = 01000;
     static constexpr int32_t append = 02000;
     static constexpr int32_t nonblocking = 04000;
+    static constexpr int32_t close_on_exec = 02000000;
 };
 
 

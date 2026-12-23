@@ -97,6 +97,7 @@ public:
 
     [[nodiscard]] std::error_code get_attributes(attributes &attr) const noexcept;
     [[nodiscard]] std::error_code set_attributes(const attributes &attr, std::optional<attributes> old_attr = std::nullopt) const noexcept;
+
 protected:
     [[nodiscard]] expected_result timed_read(std::span<std::byte> buffer, int64_t timeout_nanoseconds) const noexcept;
     [[nodiscard]] expected_result timed_write(std::span<const std::byte> buffer, int64_t timeout_nanoseconds) const noexcept;

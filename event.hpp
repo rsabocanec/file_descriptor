@@ -21,6 +21,11 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 namespace fd {
 class event : public descriptor {
+
+protected:
+    [[nodiscard]] std::error_code create() noexcept final override;
+    [[nodiscard]] expected_result read_impl(void *buffer, std::size_t buffer_size) const noexcept final override;
+    [[nodiscard]] expected_result write_impl(const void *buffer, std::size_t buffer_size) const noexcept final override;
 };
 }
 #endif // FD_EVENT_HPP

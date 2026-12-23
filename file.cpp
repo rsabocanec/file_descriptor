@@ -20,6 +20,7 @@ static_assert(O_EXCL == fd::open_flags::exclusive, "O_EXCL does not match fd::op
 static_assert(O_TRUNC == fd::open_flags::truncate, "O_TRUC does not match fd::open_flags::truncate");
 static_assert(O_APPEND == fd::open_flags::append, "O_APPEND does not match fd::open_flags::append");
 static_assert(O_NONBLOCK == fd::open_flags::nonblocking, "O_NONBLOCK does not match fd::open_flags::nonblocking");
+static_assert(O_CLOEXEC == fd::open_flags::close_on_exec, "O_CLOEXEC does not match fd::open_flags::close_on_exec");
 
 
 static_assert(fd::open_mode::read_by_owner == S_IRUSR, "S_IRUSR does not match fd::open_mode::read_by_owner");
