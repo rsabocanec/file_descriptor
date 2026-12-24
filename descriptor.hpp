@@ -270,5 +270,11 @@ void report_error(std::ostream& os, const std::error_code &ec, std::string_view 
 
 [[nodiscard]] std::error_code unlink(std::string_view filename) noexcept;
 
+[[nodiscard]] std::expected<int32_t, std::error_code> fork() noexcept;
+
+[[nodiscard]] std::expected<int32_t, std::error_code> waitpid(int32_t pid, int32_t &status, int32_t options = 0) noexcept;
+
+[[nodiscard]] std::expected<int32_t, std::error_code> waitpid(int32_t &status) noexcept;
+
 } // namespace fd
 #endif //FD_DESCRIPTOR_HPP

@@ -20,12 +20,52 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 #include "descriptor.hpp"
 
 namespace fd {
-class event : public descriptor {
+struct event_flags {
+    static constexpr int32_t semaphore = 00000001;
+    static constexpr int32_t nonblocking = 00004000;
+    static constexpr int32_t close_on_exec = 02000000;
+};
+
+class event {
+    std::atomic_int32_t descriptor_{-1};
+public:
+    explicit event(uint64_t initial_value, int32_t flags) {
+        [[maybe_unused]] auto const result = create(initial_value, flags);
+    }
+
+    explicit event(int32_t flags) : event(0, flags) {}
+
+    event() : event(0, 0) {}
+
+    event(const event&) = delete;
+    event(event&& other) noexcept {
+        auto const tmp = other.descriptor_.load();
+        other.descriptor_.store(-1);
+        descriptor_.store(tmp);
+    }
+
+    event& operator=(const event&) = delete;
+    event& operator=(event&& other) noexcept {
+        if (this != &other) {
+            auto tmp = other.descriptor_.load();
+            other.descriptor_.store(-1);
+            descriptor_.store(tmp);
+        }
+
+        return *this;
+    }
+
+    ~event() {
+        [[maybe_unused]] auto const result = close();
+    }
+
+    [[nodiscard]] std::error_code close() noexcept;
+
+    [[nodiscard]] std::error_code get(uint64_t &value) const noexcept;
+    [[nodiscard]] std::error_code put(uint64_t value) const noexcept;
 
 protected:
-    [[nodiscard]] std::error_code create() noexcept final override;
-    [[nodiscard]] expected_result read_impl(void *buffer, std::size_t buffer_size) const noexcept final override;
-    [[nodiscard]] expected_result write_impl(const void *buffer, std::size_t buffer_size) const noexcept final override;
+    [[nodiscard]] std::error_code create(uint64_t initial_value, int32_t flags);
 };
 }
 #endif // FD_EVENT_HPP
