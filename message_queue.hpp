@@ -12,12 +12,12 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef FD_MESSAGE_QUEUE_H
-#define FD_MESSAGE_QUEUE_H
+#ifndef FD_MESSAGE_QUEUE_HPP
+#define FD_MESSAGE_QUEUE_HPP
 
 #pragma once
 
-#include "file.h"
+#include "file.hpp"
 
 #include <functional>
 #include <optional>
@@ -97,6 +97,7 @@ public:
 
     [[nodiscard]] std::error_code get_attributes(attributes &attr) const noexcept;
     [[nodiscard]] std::error_code set_attributes(const attributes &attr, std::optional<attributes> old_attr = std::nullopt) const noexcept;
+
 protected:
     [[nodiscard]] expected_result timed_read(std::span<std::byte> buffer, int64_t timeout_nanoseconds) const noexcept;
     [[nodiscard]] expected_result timed_write(std::span<const std::byte> buffer, int64_t timeout_nanoseconds) const noexcept;
@@ -106,4 +107,4 @@ protected:
 
 };
 }
-#endif //FD_MESSAGE_QUEUE_H
+#endif //FD_MESSAGE_QUEUE_HPP

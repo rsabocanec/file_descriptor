@@ -1,7 +1,7 @@
-#include <tcp_socket.h>
-#include <file.h>
+#include <tcp_socket.hpp>
+#include <file.hpp>
 
-#include "../http/request.h"
+#include "../http/request.hpp"
 #include "../utility.hpp"
 
 #include <array>
@@ -182,7 +182,7 @@ auto main(int argc, char** argv)->int {
                     logger->info("Client {}:{} disconnected!", acceptor.peer(), acceptor.peer_port());
 
                     logger->flush();
-                    
+
                 }, std::move(accept_result.value())).detach();
 
                 accept_result = server.accept();

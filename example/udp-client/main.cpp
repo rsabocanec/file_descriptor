@@ -1,4 +1,4 @@
-#include <udp_socket.h>
+#include <udp_socket.hpp>
 
 #include "../utility.hpp"
 
@@ -33,21 +33,21 @@ auto main(int argc, char **argv)->int {
 
     while (response != "bye") {
         fmt::print(fg(fmt::color::light_blue), "REQUEST: ");
-        
+
         std::string request{};
         std::cin >> request;
 
         if (auto const result = client.write_to(request.cbegin(), request.cend(), server_address, server_port); !result) {
-            logger->error("Failed to send to {}:{} with error {} '{}'", 
+            logger->error("Failed to send to {}:{} with error {} '{}'",
                 server_address, server_port, result.error().value(), result.error().message());
             break;
         }
-        
+
         std::string receive_address{};
         uint16_t receive_port{};
 
         if (auto const result = client.read_from(buffer, receive_address, receive_port); !result) {
-            logger->error("Failed to receive from {}:{} with error {} '{}'", 
+            logger->error("Failed to receive from {}:{} with error {} '{}'",
                 receive_address, receive_port, result.error().value(), result.error().message());
             break;
         }

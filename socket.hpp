@@ -12,27 +12,53 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef FD_LOCAL_STREAM_SOCKET_H
-#define FD_LOCAL_STREAM_SOCKET_H
+#ifndef FD_SOCKET_HPP
+#define FD_SOCKET_HPP
 
 #pragma once
 
-#include "stream_socket.h"
+#include "descriptor.hpp"
+
+#include <algorithm>
+#include <charconv>
 
 namespace fd {
 
-class local_stream_socket : public stream_socket {
-public:
-    local_stream_socket() = default;
+using expected_parsing_result = std::expected<std::tuple<std::string_view, uint16_t>, std::error_code>;
 
-    [[nodiscard]] std::error_code bind(std::string_view address) noexcept final override;
-    [[nodiscard]] std::expected<acceptor, std::error_code> accept() const noexcept final override;
-    [[nodiscard]] std::error_code connect(std::string_view address) noexcept final override;
+[[nodiscard]] inline expected_parsing_result parse_ip_address(std::string_view address) noexcept {
+
+    auto pos = std::ranges::find(address, ':');
+    if (pos == address.cend()) {
+        return std::unexpected(std::make_error_code(std::errc::invalid_argument));
+    }
+
+    const std::string_view pure_address(address.cbegin(), pos);
+
+    uint16_t port{};
+
+    if (std::from_chars(++pos, address.cend(), port).ec == std::errc{}) {
+        return expected_parsing_result({pure_address, port});
+    }
+
+    return std::unexpected(std::make_error_code(std::errc::invalid_argument));
+}
+
+class socket : public descriptor {
+public:
+    socket() = default;
+    explicit socket(int socket) : descriptor(socket) {}
+
+    [[nodiscard]] virtual std::error_code shutdown() const noexcept;
 
 protected:
-    [[nodiscard]] std::error_code create() noexcept final override;
+    [[nodiscard]] virtual expected_result splice_impl(const descriptor& source,
+		                                      std::size_t count,
+                                                      std::optional<int32_t> offset_in,
+                                                      std::optional<int32_t> offset_out,
+                                                      uint32_t flags) const noexcept override;
 };
 
 } // namespace fd
 
-#endif //FD_LOCAL_STREAM_SOCKET_H
+#endif //FD_SOCKET_HPP

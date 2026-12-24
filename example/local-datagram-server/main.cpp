@@ -1,4 +1,4 @@
-#include <local_datagram_socket.h>
+#include <local_datagram_socket.hpp>
 
 #include "../utility.hpp"
 
@@ -11,7 +11,7 @@ auto main(int argc, char **argv)->int {
 
     auto [logger, app] = fd::example::utility::init_app(
         argc, argv, {socket_filename_option}, "Test poll() function");
-        
+
     std::string socket_filename{};
 
     try {
@@ -27,7 +27,7 @@ auto main(int argc, char **argv)->int {
         std::make_unique<fd::local_datagram_socket>();
 
     if (auto const result = server->bind(socket_filename)) {
-        logger->error("Failed to bind to {} with result {} {}", 
+        logger->error("Failed to bind to {} with result {} {}",
             socket_filename, result.value(), result.message());
         return result.value();
     }
@@ -40,7 +40,7 @@ auto main(int argc, char **argv)->int {
         std::string receive_address{};
 
         if (auto const result = server->read_from(buffer, receive_address); !result) {
-            logger->error("Failed to read from {} with result {} {}", 
+            logger->error("Failed to read from {} with result {} {}",
                 receive_address, result.error().value(), result.error().message());
             break;
         }
@@ -50,16 +50,16 @@ auto main(int argc, char **argv)->int {
         }
 
         if (auto const result = server->write_to(request.cbegin(), request.cend(), receive_address); !result) {
-            logger->error("Failed to write to {} with result {} {}", 
+            logger->error("Failed to write to {} with result {} {}",
                 receive_address, result.error().value(), result.error().message());
             break;
         }
     }
 
     if (auto const result = fd::unlink(socket_filename)) {
-        logger->error("Failed to unlink {} with result {} {}", 
+        logger->error("Failed to unlink {} with result {} {}",
             socket_filename, result.value(), result.message());
     }
-    
+
     return EXIT_SUCCESS;
 }

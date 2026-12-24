@@ -1,4 +1,4 @@
-#include <tcp_socket.h>
+#include <tcp_socket.hpp>
 
 #include "../utility.hpp"
 
@@ -26,14 +26,14 @@ auto main(int argc, char **argv)->int {
         fmt::print(fg(fmt::color::crimson), "{}\n", onf.what());
         return EXIT_FAILURE;
     }
-    
+
     fd::tcp_socket client{};
 
     logger->info("Connecting to {}:{}", server_address, server_port);
 
     auto result = client.connect(server_address, server_port);
     if (result) {
-        logger->error("Failed to connect to {}:{} with error {} '{}'", 
+        logger->error("Failed to connect to {}:{} with error {} '{}'",
             server_address, server_port, result.value(), result.message());
     }
     else {
@@ -57,11 +57,11 @@ auto main(int argc, char **argv)->int {
                 std::array<char, 24> response{};
                 auto const read_result = client.read(response);
                 if (!read_result) {
-                    logger->error("Receive failed; {} '{}'", 
+                    logger->error("Receive failed; {} '{}'",
                         read_result.error().value(), read_result.error().message());
                 }
                 else {
-                    logger->info("Received '{}' ({} bytes)\n", 
+                    logger->info("Received '{}' ({} bytes)\n",
                         std::string_view(response.cbegin(), read_result.value()), read_result.value());
                     fmt::println("Received {}", std::string_view(response.cbegin(), read_result.value()));
                 }

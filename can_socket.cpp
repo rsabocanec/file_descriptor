@@ -1,4 +1,4 @@
-#include "can_socket.h"
+#include "can_socket.hpp"
 
 #include <cstring>
 #include <net/if.h>

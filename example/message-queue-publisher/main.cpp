@@ -1,4 +1,4 @@
-#include <message_queue.h>
+#include <message_queue.hpp>
 
 #include "../utility.hpp"
 
@@ -51,7 +51,7 @@ auto main(int argc, char **argv)->int {
     }
 
     if (auto const result = publisher->open(message_queue_name)) {
-        logger->error("Failed to open message queue {} with result {} {}", 
+        logger->error("Failed to open message queue {} with result {} {}",
             message_queue_name, result.value(), result.message());
         return result.value();
     }
@@ -59,7 +59,7 @@ auto main(int argc, char **argv)->int {
     fd::message_queue::attributes attr{};
 
     if (auto const result = dynamic_cast<fd::message_queue*>(publisher.get())->get_attributes(attr)) {
-        logger->error("Failed to get message queue attributes, with error {} {}", 
+        logger->error("Failed to get message queue attributes, with error {} {}",
             result.value(), result.message());
         return EXIT_FAILURE;
     }
@@ -89,8 +89,8 @@ auto main(int argc, char **argv)->int {
 
         auto const result = publisher->write(buffer.cbegin(), len);
 
-        if (!result) {            
-            logger->error("Failed to send data to message queue: ({}) Reason: {}", 
+        if (!result) {
+            logger->error("Failed to send data to message queue: ({}) Reason: {}",
                 result.error().value(), result.error().message());
             return result.error().value();
         }
@@ -100,7 +100,7 @@ auto main(int argc, char **argv)->int {
         }
 
         if (result.value() != len) {
-            logger->error("Failed to send data of length {} to message queue, sent {} instead", 
+            logger->error("Failed to send data of length {} to message queue, sent {} instead",
                 len, result.value());
         }
         else {

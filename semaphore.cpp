@@ -1,4 +1,4 @@
-#include "semaphores.h"
+#include "semaphore.hpp"
 
 #include <cerrno>
 
@@ -51,7 +51,7 @@ std::error_code fd::named_semaphore::open(std::string_view name, uint32_t initia
     if (sem_ != nullptr) {
         if (::sem_close(static_cast<sem_t*>(static_cast<void*>(sem_))) == -1) {
             return std::make_error_code(static_cast<std::errc>(errno));
-        }        
+        }
     }
 
     if (!name.starts_with('/')) {
@@ -59,10 +59,10 @@ std::error_code fd::named_semaphore::open(std::string_view name, uint32_t initia
     }
 
     sem_ = static_cast<long int*>(static_cast<void*>(
-                ::sem_open(name.data(), O_CREAT, 
+                ::sem_open(name.data(), O_CREAT,
                            0644 /*S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH*/,
                            initial_value)));
-        
+
     auto const result = sem_ == nullptr ? std::make_error_code(static_cast<std::errc>(errno)) : std::error_code{};
 
     if (sem_ != nullptr) {
@@ -131,7 +131,7 @@ std::error_code fd::unnamed_semaphore::init(std::string_view name, uint32_t init
             return std::make_error_code(static_cast<std::errc>(result));
         }
     }
-   
+
 
     if (::sem_init(static_cast<sem_t*>(static_cast<void*>(sem_)), shared_semaphore, initial_value) == -1) {
         return std::make_error_code(static_cast<std::errc>(errno));

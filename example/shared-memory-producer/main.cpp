@@ -1,5 +1,5 @@
-#include <shared_memory.h>
-#include <semaphores.h>
+#include <shared_memory.hpp>
+#include <semaphore.hpp>
 
 #include "../utility.hpp"
 
@@ -30,7 +30,7 @@ auto main(int argc, char** argv) ->int {
     fd::shared_memory shared_mem{};
 
     if (auto const open_result = shared_mem.open(shmem_filename, fd::open_flags::write_only | fd::open_flags::create)) {
-        logger->error("Failed to open shared memory {}, reason: {}", 
+        logger->error("Failed to open shared memory {}, reason: {}",
             shmem_filename, open_result.message());
         return open_result.value();
     }
@@ -42,17 +42,17 @@ auto main(int argc, char** argv) ->int {
     std::string semaphore_name = "/" + std::string(shmem_filename) + "_semaphore";
 
     if (auto const open_result = semaphore.open(semaphore_name)) {
-        logger->error("Failed to open semaphore {}, with error {} '{}'", 
+        logger->error("Failed to open semaphore {}, with error {} '{}'",
             semaphore_name, open_result.value(), open_result.message());
         return open_result.value();
     }
 
     logger->info("Semaphore {} opened successfully", semaphore_name);
-    
+
     fmt::print(fg(fmt::color::white), "\nWaiting for a consumer!\n");
 
     if (auto const wait_result = semaphore.wait()) {
-        logger->error("Failed to wait on semaphore {}, with error {} '{}'", 
+        logger->error("Failed to wait on semaphore {}, with error {} '{}'",
             semaphore_name, wait_result.value(), wait_result.message());
         return wait_result.value();
     }
@@ -67,9 +67,9 @@ auto main(int argc, char** argv) ->int {
         std::string hello_message = "Hello from shared memory producer! Iteration: " + std::to_string(i + 1);
 
         auto const write_result = shared_mem.write(hello_message.cbegin(), hello_message.cend());
-        
+
         if (!write_result) {
-            logger->error("Failed to write to shared memory {}, with error {} '{}'", 
+            logger->error("Failed to write to shared memory {}, with error {} '{}'",
                 shmem_filename, write_result.error().value(), write_result.error().message());
         }
         else {
@@ -78,7 +78,7 @@ auto main(int argc, char** argv) ->int {
         }
 
         if (auto const post_result = semaphore.post()) {
-            logger->error("Failed to post on semaphore {}, with error {} '{}'", 
+            logger->error("Failed to post on semaphore {}, with error {} '{}'",
                 semaphore_name, post_result.value(), post_result.message());
             return post_result.value();
         }
@@ -90,7 +90,7 @@ auto main(int argc, char** argv) ->int {
         logger->info("Waiting on semaphore {} from consumer", semaphore_name);
 
         if (auto const wait_result = semaphore.wait()) {
-            logger->error("Failed to wait on semaphore {}, with error {} '{}'", 
+            logger->error("Failed to wait on semaphore {}, with error {} '{}'",
                 semaphore_name, wait_result.value(), wait_result.message());
             return wait_result.value();
         }

@@ -1,4 +1,4 @@
-#include <udp_socket.h>
+#include <udp_socket.hpp>
 
 #include "../utility.hpp"
 
@@ -28,7 +28,7 @@ auto main(int argc, char **argv)->int {
     }
 
     if (auto const result = server.bind(server_address, server_port)) {
-        logger->error("Failed to bind to {}:{} with result {} '{}'", 
+        logger->error("Failed to bind to {}:{} with result {} '{}'",
             server_address, server_port, result.value(), result.message());
         return result.value();
     }
@@ -42,7 +42,7 @@ auto main(int argc, char **argv)->int {
         uint16_t receive_port{};
 
         if (auto const result = server.read_from(buffer, receive_address, receive_port); !result) {
-            logger->error("Failed to receive from {}:{} with error {} '{}'", 
+            logger->error("Failed to receive from {}:{} with error {} '{}'",
                 receive_address, receive_port, result.error().value(), result.error().message());
             break;
         }
@@ -52,9 +52,9 @@ auto main(int argc, char **argv)->int {
             fmt::print("Received: ");
             fmt::print(fg(fmt::color::light_green), "{}\n", request);
         }
-        
+
         if (auto const result = server.write_to(request.cbegin(), request.cend(), receive_address, receive_port); !result) {
-            logger->error("Failed to send to {}:{} with error {} '{}'", 
+            logger->error("Failed to send to {}:{} with error {} '{}'",
                 receive_address, receive_port, result.error().value(), result.error().message());
             break;
         }

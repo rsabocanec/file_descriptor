@@ -1,4 +1,4 @@
-#include <can_socket.h>
+#include <can_socket.hpp>
 
 #include "../utility.hpp"
 
@@ -63,9 +63,9 @@ auto main(int argc, char **argv)->int {
 
     fd::can_socket subscriber{};
     g_subscriber = &subscriber;
-    
+
     if (auto const result = subscriber.bind(can_device)) {
-        logger->error("Failed to bind to {} with result {} {}", 
+        logger->error("Failed to bind to {} with result {} {}",
             can_device, result.value(), result.message());
         return result.value();
     }
@@ -76,7 +76,7 @@ auto main(int argc, char **argv)->int {
         auto const result = subscriber.read(buffer.begin(), buffer.end());
 
         if (!result) {
-            logger->error("Failed to read CAN payload: ({}) {}", 
+            logger->error("Failed to read CAN payload: ({}) {}",
                 result.error().value(), result.error().message());
             return result.error().value();
         }
@@ -84,7 +84,7 @@ auto main(int argc, char **argv)->int {
 
         fd::can_socket_frame frame(buffer.cbegin(), buffer.cend());
 
-        logger->info("CAN frame: 0x{:08x}\t{:016x}", 
+        logger->info("CAN frame: 0x{:08x}\t{:016x}",
             ::ntohl(frame.header().uint32_id_), ::__bswap_64(std::bit_cast<uint64_t>(frame.payload())));
     }
 

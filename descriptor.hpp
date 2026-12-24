@@ -12,8 +12,8 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef FD_DESCRIPTOR_H
-#define FD_DESCRIPTOR_H
+#ifndef FD_DESCRIPTOR_HPP
+#define FD_DESCRIPTOR_HPP
 
 #pragma once
 
@@ -270,5 +270,11 @@ void report_error(std::ostream& os, const std::error_code &ec, std::string_view 
 
 [[nodiscard]] std::error_code unlink(std::string_view filename) noexcept;
 
+[[nodiscard]] std::expected<int32_t, std::error_code> fork() noexcept;
+
+[[nodiscard]] std::expected<int32_t, std::error_code> waitpid(int32_t pid, int32_t &status, int32_t options = 0) noexcept;
+
+[[nodiscard]] std::expected<int32_t, std::error_code> waitpid(int32_t &status) noexcept;
+
 } // namespace fd
-#endif //FD_DESCRIPTOR_H
+#endif //FD_DESCRIPTOR_HPP

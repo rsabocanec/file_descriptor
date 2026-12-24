@@ -1,4 +1,4 @@
-#include "socket.h"
+#include "socket.hpp"
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -9,7 +9,7 @@
 
 namespace fd {
 
-expected_result socket::splice_impl(const descriptor& source, 
+expected_result socket::splice_impl(const descriptor& source,
 		                    std::size_t count,
                                     std::optional<int32_t> offset_in,
 				    [[maybe_unused]] std::optional<int32_t> offset_out,

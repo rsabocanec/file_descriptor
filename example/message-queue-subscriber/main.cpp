@@ -1,4 +1,4 @@
-#include <message_queue.h>
+#include <message_queue.hpp>
 
 #include "../utility.hpp"
 

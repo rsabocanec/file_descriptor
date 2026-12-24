@@ -2,7 +2,7 @@
 # define _GNU_SOURCE
 #endif
 
-#include "descriptor.h"
+#include "descriptor.hpp"
 
 #include <ostream>
 
@@ -15,6 +15,7 @@
 #include <sys/types.h>
 #include <sys/select.h>
 #include <sys/time.h>
+#include <sys/wait.h>
 #include <poll.h>
 #include <signal.h>
 
@@ -44,7 +45,6 @@ std::error_code descriptor::close() noexcept {
 
     return {};
 }
-
 
 std::error_code descriptor::duplicate(int32_t other) noexcept {
     if (descriptor_.load() == -1) {
@@ -238,5 +238,27 @@ void report_error(std::ostream& os, const std::error_code &ec, std::string_view 
 std::error_code unlink(std::string_view filename) noexcept {
     const int32_t result = ::unlink(filename.data());
     return result == -1 ? std::make_error_code(static_cast<std::errc>(errno)) : std::error_code{};
+}
+
+std::expected<int32_t, std::error_code> fork() noexcept {
+    auto const pid = ::fork();
+    if (pid == -1) {
+        return std::unexpected(std::make_error_code(static_cast<std::errc>(errno)));
+    }
+
+    return pid;
+}
+
+std::expected<int32_t, std::error_code> waitpid(int32_t pid, int32_t &status, int32_t options/* = 0*/) noexcept {
+    if (auto const result = ::waitpid(pid, &status, options); result == -1) {
+        return std::unexpected(std::make_error_code(static_cast<std::errc>(errno)));
+    }
+    else {
+        return result;
+    }
+}
+
+std::expected<int32_t, std::error_code> waitpid(int32_t &status) noexcept {
+    return waitpid(-1, status, 0);
 }
 } // namespace fd

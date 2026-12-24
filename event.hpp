@@ -12,73 +12,62 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef FD_STREAM_SOCKET_H
-#define FD_STREAM_SOCKET_H
+#ifndef FD_EVENT_HPP
+#define FD_EVENT_HPP
 
 #pragma once
 
-#include "bound_socket.h"
-
-#include <string>
+#include <atomic>
 #include <expected>
+#include <system_error>
 
 namespace fd {
-
-class acceptor : public socket {
-protected:
-    std::string peer_address_{};
-    uint16_t peer_port_{};
-
-public:
-    acceptor() = delete;
-
-    explicit acceptor(int32_t descriptor) noexcept
-    : socket(descriptor){
-    }
-
-    explicit acceptor(int32_t descriptor, std::string&& peer_address, uint16_t peer_port) noexcept
-    : socket(descriptor)
-    , peer_address_(std::forward<std::string>(peer_address))
-    , peer_port_(peer_port) {
-    }
-
-    acceptor(const acceptor&) = delete;
-    acceptor(acceptor&&) = default;
-
-    acceptor& operator=(const acceptor&) = delete;
-    acceptor& operator=(acceptor&&) = default;
-
-    virtual ~acceptor() override {
-        [[maybe_unused]] auto const result = socket::shutdown();
-    }
-
-    [[nodiscard]] std::string_view peer() const noexcept {
-        return peer_address_;
-    }
-
-    [[nodiscard]] uint16_t peer_port() const noexcept {
-        return peer_port_;
-    }
-
-protected:
-    [[nodiscard]] std::error_code create() noexcept final override {
-        return {};
-    }
+struct event_flags {
+    static constexpr int32_t semaphore = 00000001;
+    static constexpr int32_t nonblocking = 00004000;
+    static constexpr int32_t close_on_exec = 02000000;
 };
 
-class stream_socket : public bound_socket {
+class event {
+    std::atomic_int32_t descriptor_{-1};
 public:
-    stream_socket() = default;
+    explicit event(uint64_t initial_value, int32_t flags) {
+        [[maybe_unused]] auto const result = create(initial_value, flags);
+    }
 
-    [[nodiscard]] std::error_code listen(int32_t max_connections = -1) const noexcept;
+    explicit event(int32_t flags) : event(0, flags) {}
 
-    [[nodiscard]] virtual std::expected<acceptor, std::error_code> accept() const noexcept = 0;
+    event() : event(0, 0) {}
 
-    [[nodiscard]] virtual std::error_code connect(std::string_view address) noexcept = 0;
+    event(const event&) = delete;
+    event(event&& other) noexcept {
+        auto const tmp = other.descriptor_.load();
+        other.descriptor_.store(-1);
+        descriptor_.store(tmp);
+    }
 
-    [[nodiscard]] std::error_code disconnect() noexcept;
+    event& operator=(const event&) = delete;
+    event& operator=(event&& other) noexcept {
+        if (this != &other) {
+            auto tmp = other.descriptor_.load();
+            other.descriptor_.store(-1);
+            descriptor_.store(tmp);
+        }
+
+        return *this;
+    }
+
+    ~event() {
+        [[maybe_unused]] auto const result = close();
+    }
+
+    [[nodiscard]] std::error_code close() noexcept;
+
+    [[nodiscard]] std::error_code get(uint64_t &value) const noexcept;
+    [[nodiscard]] std::error_code put(uint64_t value) const noexcept;
+
+protected:
+    [[nodiscard]] std::error_code create(uint64_t initial_value, int32_t flags);
 };
-
-} // namespace fd
-
-#endif //FD_STREAM_SOCKET_H
+}
+#endif // FD_EVENT_HPP

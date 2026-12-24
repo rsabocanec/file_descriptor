@@ -14,13 +14,14 @@ add_library(fd SHARED descriptor.cpp
         local_stream_socket.cpp
         udp_socket.cpp
         local_datagram_socket.cpp
-        local_datagram_socket.h
         can_socket.cpp
         file.cpp
         shared_memory.cpp
         timer.cpp
-        semaphores.cpp
-        message_queue.cpp)
+        semaphore.cpp
+        message_queue.cpp
+        event.cpp
+        signal.cpp)
 
 add_library(fd-static STATIC descriptor.cpp
         socket.cpp
@@ -31,13 +32,14 @@ add_library(fd-static STATIC descriptor.cpp
         local_stream_socket.cpp
         udp_socket.cpp
         local_datagram_socket.cpp
-        local_datagram_socket.h
         can_socket.cpp
         file.cpp
         shared_memory.cpp
         timer.cpp
-        semaphores.cpp
-        message_queue.cpp)
+        semaphore.cpp
+        message_queue.cpp
+        event.cpp
+        signal.cpp)
 
     target_link_libraries(fd PRIVATE ssl crypto)
     target_link_libraries(fd-static PRIVATE ssl crypto)

@@ -12,12 +12,12 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef FD_TCP_SOCKET_H
-#define FD_TCP_SOCKET_H
+#ifndef FD_TCP_SOCKET_HPP
+#define FD_TCP_SOCKET_HPP
 
 #pragma once
 
-#include "stream_socket.h"
+#include "stream_socket.hpp"
 
 #include <mutex>
 
@@ -42,7 +42,7 @@ public:
 
     [[nodiscard]] expected_result read(void *buffer, std::size_t buffer_size) const noexcept;
     [[nodiscard]] expected_result write(const void *buffer, std::size_t buffer_size) const noexcept;
- 
+
     [[nodiscard]] expected_result splice(const descriptor& source,
                                          std::size_t count,
                                          std::optional<int32_t> offset_in) const noexcept;
@@ -137,4 +137,4 @@ protected:
 };
 } // namespacefd
 
-#endif //FD_TCP_SOCKET_H
+#endif //FD_TCP_SOCKET_HPP

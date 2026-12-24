@@ -1,4 +1,4 @@
-#include <tcp_socket.h>
+#include <tcp_socket.hpp>
 
 #include "../utility.hpp"
 
@@ -38,10 +38,10 @@ auto main(int argc, char **argv)->int {
 
     auto [logger, app] = fd::example::utility::init_app(
         argc, argv, {server_address_option, server_port_option}, "Test TCP server");
-    
+
     std::string server_address{};
     uint16_t server_port{};
-    
+
     try {
         server_address = app->get_option("--address")->as<std::string>();
         server_port = app->get_option("--port")->as<uint16_t>();
@@ -50,7 +50,7 @@ auto main(int argc, char **argv)->int {
         logger->critical(onf.what());
         fmt::print(fg(fmt::color::crimson), "{}\n", onf.what());
         return EXIT_FAILURE;
-    }    
+    }
 
     fd::tcp_socket server{};
     g_server = &server;
@@ -71,9 +71,9 @@ auto main(int argc, char **argv)->int {
         }
         else {
             fmt::println("Server listening on {}:{}", server_address, server_port);
-            
+
             auto accept_result = server.accept();
-            
+
             while (accept_result.has_value()) {
                 std::thread([logger](fd::acceptor&& acceptor) {
                     logger->info("New connection from {}:{}", acceptor.peer(), acceptor.peer_port());
@@ -96,20 +96,20 @@ auto main(int argc, char **argv)->int {
                         else {
                             const std::string_view response(request.cbegin(), read_result.value());
                             ofs << response;
-                            
+
                             logger->info("Received '{}'", response);
 #if 1
                             auto const write_result = acceptor.write(response.cbegin(), response.cend());
 
                             if (!write_result) {
-                                logger->error("Send failed; {} '{}'", 
+                                logger->error("Send failed; {} '{}'",
                                     write_result.error().value(), write_result.error().message());
                             }
                             else {
                                 logger->info("Sent '{}'", response);
                             }
 #endif
-                            ofs.flush();                            
+                            ofs.flush();
                         }
                     } while (read_result.has_value() && read_result.value() > 0);
 
@@ -124,7 +124,7 @@ auto main(int argc, char **argv)->int {
                 accept_result = server.accept();
             }
 
-            logger->error("Accept failed; {} '{}'", 
+            logger->error("Accept failed; {} '{}'",
                 accept_result.error().value(), accept_result.error().message());
         }
     }

@@ -1,4 +1,4 @@
-#include <local_datagram_socket.h>
+#include <local_datagram_socket.hpp>
 
 #include "../utility.hpp"
 
@@ -16,7 +16,7 @@ auto main(int argc, char **argv)->int {
 
     std::unique_ptr<fd::datagram_socket> client =
         std::make_unique<fd::local_datagram_socket>();
-    
+
     std::string client_filename{};
 
     try {
@@ -28,9 +28,9 @@ auto main(int argc, char **argv)->int {
         return EXIT_FAILURE;
     }
 
-    
+
     if (auto const result = client->bind(client_filename)) {
-        logger->error("Failed to bind to {} with result {} {}", 
+        logger->error("Failed to bind to {} with result {} {}",
             client_filename, result.value(), result.message());
         return result.value();
     }
@@ -45,7 +45,7 @@ auto main(int argc, char **argv)->int {
         fmt::print(fg(fmt::color::crimson), "{}\n", onf.what());
         return EXIT_FAILURE;
     }
-    
+
 
     std::array<uint8_t, 4096> buffer{};
 
@@ -53,20 +53,20 @@ auto main(int argc, char **argv)->int {
 
     while (response != "bye") {
         fmt::print("REQUEST: ");
-    
+
         std::string request{};
         std::cin >> request;
 
         if (auto const result = client->write_to(request.cbegin(), request.cend(), server_filename); !result) {
-            logger->error("Failed to write to {} with result {} {}", 
+            logger->error("Failed to write to {} with result {} {}",
                 server_filename, result.error().value(), result.error().message());
             break;
         }
-        
+
         std::string receive_address{};
 
         if (auto const result = client->read_from(buffer, receive_address); !result) {
-            logger->error("Failed to read from {} with result {} {}", 
+            logger->error("Failed to read from {} with result {} {}",
                 receive_address, result.error().value(), result.error().message());
             break;
         }
@@ -75,9 +75,9 @@ auto main(int argc, char **argv)->int {
             logger->info("Received {} from {}", response, receive_address);
         }
     }
-    
+
     if (auto const result = fd::unlink(client_filename)) {
-        logger->error("Failed to unlink {} with result {} {}", 
+        logger->error("Failed to unlink {} with result {} {}",
             client_filename, result.value(), result.message());
     }
 
