@@ -17,7 +17,9 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 #pragma once
 
-#include "descriptor.hpp"
+#include <atomic>
+#include <expected>
+#include <system_error>
 
 namespace fd {
 struct event_flags {

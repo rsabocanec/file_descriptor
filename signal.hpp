@@ -17,7 +17,10 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 #pragma once
 
-#include "file.hpp"
+#include <atomic>
+#include <vector>
+#include <expected>
+#include <system_error>
 
 namespace fd {
 

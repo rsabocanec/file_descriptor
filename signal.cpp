@@ -1,5 +1,7 @@
 #include "signal.hpp"
 
+#include <algorithm>
+
 #include <sys/signalfd.h>
 #include <signal.h>
 
